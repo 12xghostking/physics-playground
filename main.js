@@ -39,6 +39,10 @@ const THEMES = {
   minimal: {
     bg: '#12151c',
     colors: ['#f8fafc', '#cbd5e1', '#94a3b8', '#64748b', '#475569']
+  },
+  daylight: {
+    bg: '#f1f5f9',
+    colors: ['#2563eb', '#f59e0b', '#dc2626', '#059669', '#7c3aed', '#0284c7']
   }
 };
 
@@ -552,6 +556,28 @@ function bindUI() {
       });
     });
   });
+
+  // Fluid Day/Night Mode Switch Listener
+  const themeToggle = document.getElementById('theme-toggle');
+  if (themeToggle) {
+    themeToggle.addEventListener('change', (e) => {
+      const isNight = e.detail.checked;
+      document.documentElement.setAttribute('data-theme', isNight ? 'dark' : 'light');
+      
+      if (!isNight) {
+        state.savedDarkTheme = state.theme !== 'daylight' ? state.theme : (state.savedDarkTheme || 'neon');
+        state.theme = 'daylight';
+      } else {
+        state.theme = state.savedDarkTheme || 'neon';
+      }
+
+      // Re-color particles to match the new atmosphere
+      const palette = THEMES[state.theme].colors;
+      particles.forEach(p => {
+        p.color = palette[Math.floor(Math.random() * palette.length)];
+      });
+    });
+  }
 
   // Sliders
   const inputParticles = document.getElementById('input-particles');

@@ -9,6 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./style.css" />
+    <!-- Loaded directly from the live NPM package -->
+    <script type="module" src="https://unpkg.com/fluid-day-night-toggle@1.0.1/src/web-component/day-night-toggle.js"></script>
   </head>
   <body>
     <!-- Main Simulation Canvas -->
@@ -72,6 +74,9 @@
             <line x1="4" y1="18" x2="20" y2="18" />
           </svg>
         </button>
+
+        <!-- Fluid Sun-to-Moon Day/Night Mode Switch (from NPM) -->
+        <day-night-toggle id="theme-toggle" size="sm" checked sound="true" style="transform: scale(0.6); transform-origin: center right; margin-left: 8px;" title="Toggle Day/Night Mode"></day-night-toggle>
       </div>
     </header>
 
