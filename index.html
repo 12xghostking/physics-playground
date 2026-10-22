@@ -1,244 +1,258 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Unified Interactive Canvas Physics Playground - 2D Collisions, Gravity, Particle Expansions, and Spatial Hashing" />
-    <title>Quantum Canvas • Unified Physics Playground</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./style.css" />
-    <!-- Loaded directly from the live NPM package -->
-    <script type="module" src="https://unpkg.com/fluid-day-night-toggle@1.0.1/src/web-component/day-night-toggle.js"></script>
-  </head>
-  <body>
-    <!-- Main Simulation Canvas -->
-    <canvas id="simulation-canvas"></canvas>
 
-    <!-- Top Telemetry Bar -->
-    <header class="telemetry-bar">
-      <div class="brand">
-        <div class="brand-badge"></div>
-        <div class="brand-text">
-          <span class="brand-title">QUANTUM CANVAS</span>
-          <span class="brand-sub">Unified Physics Engine</span>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Unified Interactive Canvas Physics Playground - 2D Collisions, Gravity, Particle Expansions, and Spatial Hashing" />
+  <title>Quantum Canvas • Unified Physics Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <!-- Loaded from NPM (v1.0.3 with security hardening & native xs preset) -->
+  <script type="module"
+    src="https://unpkg.com/fluid-day-night-toggle@1.0.3/src/web-component/day-night-toggle.js"></script>
+</head>
+
+<body>
+  <!-- Main Simulation Canvas -->
+  <canvas id="simulation-canvas"></canvas>
+
+  <!-- Top Telemetry Bar -->
+  <header class="telemetry-bar">
+    <div class="brand">
+      <div class="brand-badge"></div>
+      <div class="brand-text">
+        <span class="brand-title">QUANTUM CANVAS</span>
+        <span class="brand-sub">Unified Physics Engine</span>
+      </div>
+    </div>
+
+    <div class="telemetry-stats">
+      <div class="stat-pill" title="Frames Per Second">
+        <span class="stat-label">FPS</span>
+        <span id="stat-fps" class="stat-value text-accent">60</span>
+      </div>
+      <div class="stat-pill" title="Frame Render Time">
+        <span class="stat-label">TIME</span>
+        <span id="stat-time" class="stat-value">16.6ms</span>
+      </div>
+      <div class="stat-pill" title="Active Particle Count">
+        <span class="stat-label">PARTICLES</span>
+        <span id="stat-count" class="stat-value text-teal">1,000</span>
+      </div>
+      <div class="stat-pill" title="Broadphase Spatial Collision Checks per Frame">
+        <span class="stat-label">CHECKS/F</span>
+        <span id="stat-checks" class="stat-value text-amber">0</span>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <button id="btn-pause" class="icon-btn" title="Pause / Play (Space)">
+        <svg id="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="4" width="4" height="16" rx="1.5" />
+          <rect x="14" y="4" width="4" height="16" rx="1.5" />
+        </svg>
+        <svg id="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+          <polygon points="6 4 20 12 6 20 6 4" />
+        </svg>
+      </button>
+      <button id="btn-step" class="icon-btn" title="Step 1 Frame Forward">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 4 15 12 5 20 5 4" />
+          <rect x="17" y="4" width="2.5" height="16" rx="1" />
+        </svg>
+      </button>
+      <button id="btn-reset" class="icon-btn" title="Reset Simulation (R)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+      </button>
+      <button id="btn-toggle-panel" class="icon-btn panel-toggle" title="Toggle Controls Deck">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="18" x2="20" y2="18" />
+        </svg>
+      </button>
+
+      <!-- Fluid Sun-to-Moon Day/Night Mode Switch (from NPM v1.0.3) -->
+      <day-night-toggle id="theme-toggle" size="xs" checked sound="true"
+        title="Toggle Day/Night Mode"></day-night-toggle>
+    </div>
+  </header>
+
+  <!-- Floating Interactive Control Deck -->
+  <aside id="control-panel" class="control-panel">
+    <div class="panel-header">
+      <h2>Laboratory Controls</h2>
+      <span class="hotkey-tip">Press <strong>H</strong> to hide HUD</span>
+    </div>
+
+    <div class="panel-scroll">
+      <!-- Section: Mode Presets -->
+      <div class="control-group">
+        <label class="group-label">Simulation Paradigm</label>
+        <div class="segmented-modes">
+          <button class="mode-btn active" data-mode="collisions">
+            <span class="mode-icon">⚡</span>
+            <span class="mode-title">Collisions</span>
+            <span class="mode-desc">Spatial Hash</span>
+          </button>
+          <button class="mode-btn" data-mode="gravity">
+            <span class="mode-icon">🪐</span>
+            <span class="mode-title">Gravity</span>
+            <span class="mode-desc">Kinetic Bounce</span>
+          </button>
+          <button class="mode-btn" data-mode="bubbles">
+            <span class="mode-icon">🫧</span>
+            <span class="mode-title">Bubbles</span>
+            <span class="mode-desc">Cursor Growth</span>
+          </button>
+          <button class="mode-btn" data-mode="chaos">
+            <span class="mode-icon">✨</span>
+            <span class="mode-title">Chaos Lab</span>
+            <span class="mode-desc">All Combined</span>
+          </button>
         </div>
       </div>
 
-      <div class="telemetry-stats">
-        <div class="stat-pill" title="Frames Per Second">
-          <span class="stat-label">FPS</span>
-          <span id="stat-fps" class="stat-value text-accent">60</span>
-        </div>
-        <div class="stat-pill" title="Frame Render Time">
-          <span class="stat-label">TIME</span>
-          <span id="stat-time" class="stat-value">16.6ms</span>
-        </div>
-        <div class="stat-pill" title="Active Particle Count">
-          <span class="stat-label">PARTICLES</span>
-          <span id="stat-count" class="stat-value text-teal">1,000</span>
-        </div>
-        <div class="stat-pill" title="Broadphase Spatial Collision Checks per Frame">
-          <span class="stat-label">CHECKS/F</span>
-          <span id="stat-checks" class="stat-value text-amber">0</span>
+      <!-- Section: Mouse Interaction Mode -->
+      <div class="control-group">
+        <label class="group-label">Cursor Force Field</label>
+        <div class="segmented-tools">
+          <button class="tool-btn active" data-tool="repel">
+            <span>💨 Repel</span>
+          </button>
+          <button class="tool-btn" data-tool="attract">
+            <span>🧲 Attract</span>
+          </button>
+          <button class="tool-btn" data-tool="grow">
+            <span>🔍 Expand</span>
+          </button>
+          <button class="tool-btn" data-tool="slingshot">
+            <span>🎯 Launch</span>
+          </button>
         </div>
       </div>
 
-      <div class="quick-actions">
-        <button id="btn-pause" class="icon-btn" title="Pause / Play (Space)">
-          <svg id="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <rect x="6" y="4" width="4" height="16" rx="1.5" />
-            <rect x="14" y="4" width="4" height="16" rx="1.5" />
-          </svg>
-          <svg id="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
-            <polygon points="6 4 20 12 6 20 6 4" />
-          </svg>
-        </button>
-        <button id="btn-step" class="icon-btn" title="Step 1 Frame Forward">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <polygon points="5 4 15 12 5 20 5 4" />
-            <rect x="17" y="4" width="2.5" height="16" rx="1" />
-          </svg>
-        </button>
-        <button id="btn-reset" class="icon-btn" title="Reset Simulation (R)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-            <path d="M3 3v5h5" />
-          </svg>
-        </button>
-        <button id="btn-toggle-panel" class="icon-btn panel-toggle" title="Toggle Controls Deck">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="4" y1="6" x2="20" y2="6" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="18" x2="20" y2="18" />
-          </svg>
-        </button>
-
-        <!-- Fluid Sun-to-Moon Day/Night Mode Switch (from NPM) -->
-        <day-night-toggle id="theme-toggle" size="sm" checked sound="true" style="transform: scale(0.6); transform-origin: center right; margin-left: 8px;" title="Toggle Day/Night Mode"></day-night-toggle>
-      </div>
-    </header>
-
-    <!-- Floating Interactive Control Deck -->
-    <aside id="control-panel" class="control-panel">
-      <div class="panel-header">
-        <h2>Laboratory Controls</h2>
-        <span class="hotkey-tip">Press <strong>H</strong> to hide HUD</span>
+      <!-- Section: Particle Configuration -->
+      <div class="control-group">
+        <div class="slider-header">
+          <label for="input-particles">Particle Density</label>
+          <span id="label-particles" class="slider-val">1000</span>
+        </div>
+        <input type="range" id="input-particles" min="50" max="3000" step="50" value="1000" />
+        <div class="range-ticks">
+          <span>50</span>
+          <span>1000</span>
+          <span>2000</span>
+          <span>3000+</span>
+        </div>
       </div>
 
-      <div class="panel-scroll">
-        <!-- Section: Mode Presets -->
-        <div class="control-group">
-          <label class="group-label">Simulation Paradigm</label>
-          <div class="segmented-modes">
-            <button class="mode-btn active" data-mode="collisions">
-              <span class="mode-icon">⚡</span>
-              <span class="mode-title">Collisions</span>
-              <span class="mode-desc">Spatial Hash</span>
-            </button>
-            <button class="mode-btn" data-mode="gravity">
-              <span class="mode-icon">🪐</span>
-              <span class="mode-title">Gravity</span>
-              <span class="mode-desc">Kinetic Bounce</span>
-            </button>
-            <button class="mode-btn" data-mode="bubbles">
-              <span class="mode-icon">🫧</span>
-              <span class="mode-title">Bubbles</span>
-              <span class="mode-desc">Cursor Growth</span>
-            </button>
-            <button class="mode-btn" data-mode="chaos">
-              <span class="mode-icon">✨</span>
-              <span class="mode-title">Chaos Lab</span>
-              <span class="mode-desc">All Combined</span>
-            </button>
+      <!-- Section: Physics Toggles & Sliders -->
+      <div class="control-group">
+        <label class="group-label">Physics Mechanics</label>
+
+        <!-- Elastic Collisions Toggle -->
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-title">Elastic Collisions</span>
+            <span class="toggle-subtitle">O(N) Spatial Hash resolution</span>
           </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-collisions" checked />
+            <span class="slider round"></span>
+          </label>
         </div>
 
-        <!-- Section: Mouse Interaction Mode -->
-        <div class="control-group">
-          <label class="group-label">Cursor Force Field</label>
-          <div class="segmented-tools">
-            <button class="tool-btn active" data-tool="repel">
-              <span>💨 Repel</span>
-            </button>
-            <button class="tool-btn" data-tool="attract">
-              <span>🧲 Attract</span>
-            </button>
-            <button class="tool-btn" data-tool="grow">
-              <span>🔍 Expand</span>
-            </button>
-            <button class="tool-btn" data-tool="slingshot">
-              <span>🎯 Launch</span>
-            </button>
+        <!-- Gravity Toggle & Slider -->
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-title">Gravity Field</span>
+            <span class="toggle-subtitle">Downward acceleration</span>
           </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-gravity" />
+            <span class="slider round"></span>
+          </label>
         </div>
 
-        <!-- Section: Particle Configuration -->
-        <div class="control-group">
+        <div class="slider-sub" id="group-gravity-slider">
           <div class="slider-header">
-            <label for="input-particles">Particle Density</label>
-            <span id="label-particles" class="slider-val">1000</span>
+            <label for="input-gravity">Gravity Strength</label>
+            <span id="label-gravity" class="slider-val">0.35G</span>
           </div>
-          <input type="range" id="input-particles" min="50" max="3000" step="50" value="1000" />
-          <div class="range-ticks">
-            <span>50</span>
-            <span>1000</span>
-            <span>2000</span>
-            <span>3000+</span>
-          </div>
+          <input type="range" id="input-gravity" min="0.05" max="1.50" step="0.05" value="0.35" />
         </div>
 
-        <!-- Section: Physics Toggles & Sliders -->
-        <div class="control-group">
-          <label class="group-label">Physics Mechanics</label>
-
-          <!-- Elastic Collisions Toggle -->
-          <div class="toggle-row">
-            <div class="toggle-info">
-              <span class="toggle-title">Elastic Collisions</span>
-              <span class="toggle-subtitle">O(N) Spatial Hash resolution</span>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="toggle-collisions" checked />
-              <span class="slider round"></span>
-            </label>
+        <!-- Restitution / Bounciness Slider -->
+        <div class="slider-sub">
+          <div class="slider-header">
+            <label for="input-restitution">Restitution (Bounciness)</label>
+            <span id="label-restitution" class="slider-val">0.85</span>
           </div>
-
-          <!-- Gravity Toggle & Slider -->
-          <div class="toggle-row">
-            <div class="toggle-info">
-              <span class="toggle-title">Gravity Field</span>
-              <span class="toggle-subtitle">Downward acceleration</span>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="toggle-gravity" />
-              <span class="slider round"></span>
-            </label>
-          </div>
-
-          <div class="slider-sub" id="group-gravity-slider">
-            <div class="slider-header">
-              <label for="input-gravity">Gravity Strength</label>
-              <span id="label-gravity" class="slider-val">0.35G</span>
-            </div>
-            <input type="range" id="input-gravity" min="0.05" max="1.50" step="0.05" value="0.35" />
-          </div>
-
-          <!-- Restitution / Bounciness Slider -->
-          <div class="slider-sub">
-            <div class="slider-header">
-              <label for="input-restitution">Restitution (Bounciness)</label>
-              <span id="label-restitution" class="slider-val">0.85</span>
-            </div>
-            <input type="range" id="input-restitution" min="0.20" max="1.00" step="0.02" value="0.85" />
-          </div>
-
-          <!-- Air Friction -->
-          <div class="slider-sub">
-            <div class="slider-header">
-              <label for="input-friction">Friction / Drag</label>
-              <span id="label-friction" class="slider-val">0.99</span>
-            </div>
-            <input type="range" id="input-friction" min="0.85" max="1.00" step="0.005" value="0.99" />
-          </div>
+          <input type="range" id="input-restitution" min="0.20" max="1.00" step="0.02" value="0.85" />
         </div>
 
-        <!-- Section: Visual Aesthetics & Shaders -->
-        <div class="control-group">
-          <label class="group-label">Visual Theme & Rendering</label>
-
-          <div class="theme-picker">
-            <button class="theme-chip active" data-theme="neon" style="--c1: #ff007f; --c2: #00f0ff;" title="Cyberpunk Neon"></button>
-            <button class="theme-chip" data-theme="solar" style="--c1: #F2AC57; --c2: #D90D0D;" title="Solar Flare"></button>
-            <button class="theme-chip" data-theme="mint" style="--c1: #048C7F; --c2: #4ECDC4;" title="Emerald Matrix"></button>
-            <button class="theme-chip" data-theme="cosmic" style="--c1: #8a2be2; --c2: #4169e1;" title="Deep Nebula"></button>
-            <button class="theme-chip" data-theme="minimal" style="--c1: #f1f5f9; --c2: #64748b;" title="Monochrome"></button>
+        <!-- Air Friction -->
+        <div class="slider-sub">
+          <div class="slider-header">
+            <label for="input-friction">Friction / Drag</label>
+            <span id="label-friction" class="slider-val">0.99</span>
           </div>
-
-          <div class="slider-sub">
-            <div class="slider-header">
-              <label for="input-trails">Motion Blur Persistence</label>
-              <span id="label-trails" class="slider-val">Off</span>
-            </div>
-            <input type="range" id="input-trails" min="0" max="0.85" step="0.05" value="0" />
-          </div>
-        </div>
-
-        <!-- Section: Canvas Interaction Hints -->
-        <div class="control-group instructions-box">
-          <h3>Canvas Shortcuts</h3>
-          <ul>
-            <li><strong>Click Canvas</strong>: Burst / Shockwave impulse</li>
-            <li><strong>Click & Drag</strong>: Slingshot launch dynamic particle</li>
-            <li><strong>Space</strong>: Pause / Resume simulation</li>
-            <li><strong>R</strong>: Respawn and reset layout</li>
-            <li><strong>H</strong>: Hide / Show this control deck</li>
-          </ul>
+          <input type="range" id="input-friction" min="0.85" max="1.00" step="0.005" value="0.99" />
         </div>
       </div>
-    </aside>
 
-    <script src="./main.js"></script>
-  </body>
+      <!-- Section: Visual Aesthetics & Shaders -->
+      <div class="control-group">
+        <label class="group-label">Visual Theme & Rendering</label>
+
+        <div class="theme-picker">
+          <button class="theme-chip active" data-theme="neon" style="--c1: #ff007f; --c2: #00f0ff;"
+            title="Cyberpunk Neon"></button>
+          <button class="theme-chip" data-theme="solar" style="--c1: #F2AC57; --c2: #D90D0D;"
+            title="Solar Flare"></button>
+          <button class="theme-chip" data-theme="mint" style="--c1: #048C7F; --c2: #4ECDC4;"
+            title="Emerald Matrix"></button>
+          <button class="theme-chip" data-theme="cosmic" style="--c1: #8a2be2; --c2: #4169e1;"
+            title="Deep Nebula"></button>
+          <button class="theme-chip" data-theme="minimal" style="--c1: #f1f5f9; --c2: #64748b;"
+            title="Monochrome"></button>
+        </div>
+
+        <div class="slider-sub">
+          <div class="slider-header">
+            <label for="input-trails">Motion Blur Persistence</label>
+            <span id="label-trails" class="slider-val">Off</span>
+          </div>
+          <input type="range" id="input-trails" min="0" max="0.85" step="0.05" value="0" />
+        </div>
+      </div>
+
+      <!-- Section: Canvas Interaction Hints -->
+      <div class="control-group instructions-box">
+        <h3>Canvas Shortcuts</h3>
+        <ul>
+          <li><strong>Click Canvas</strong>: Burst / Shockwave impulse</li>
+          <li><strong>Click & Drag</strong>: Slingshot launch dynamic particle</li>
+          <li><strong>Space</strong>: Pause / Resume simulation</li>
+          <li><strong>R</strong>: Respawn and reset layout</li>
+          <li><strong>H</strong>: Hide / Show this control deck</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <script src="./main.js"></script>
+</body>
+
 </html>
